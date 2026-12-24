@@ -341,10 +341,10 @@
           <div>
             <div class="now-label">Stazione</div>
             <div class="now-name" id="nowName">Nessuna stazione selezionata</div>
-            <div class="now-hint" id="nowHint">Tocca una stazione qui sotto: la musica parte in questa pagina.</div>
+            <div class="now-hint" id="nowHint">Versione radio diretta: tocca una stazione; se non parte, tocca il grande Play blu.</div>
           </div>
           <div class="player-actions">
-            <button type="button" class="stop-btn" id="stopBtn" disabled>Ferma musica</button><a class="open-link" id="openLink" href="https://m.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+            <button type="button" class="stop-btn" id="playBtn" disabled style="background:#0b6fd6;font-size:20px;padding:14px 22px">▶ Play</button> <button type="button" class="stop-btn" id="stopBtn" disabled>Ferma</button><a class="open-link" id="openLink" href="https://m.youtube.com/" target="_blank" rel="noopener">YouTube</a>
           </div>
         </div>
         <audio id="player" controls preload="none" style="width:100%;margin-top:14px"></audio>
@@ -444,6 +444,7 @@
         var nowName = document.getElementById("nowName");
         var nowHint = document.getElementById("nowHint");
         var stopBtn = document.getElementById("stopBtn");
+        var playBtn = document.getElementById("playBtn");
         var openLink = document.getElementById("openLink");
         var buttons = document.getElementById("stations").getElementsByTagName("button");
 
@@ -462,9 +463,9 @@
           nowName.textContent = name;
           nowHint.textContent = "Caricamento della diretta…";
           player.src = btn.getAttribute("data-stream");
-          player.load();
+          playBtn.disabled = false;
           var playPromise = player.play();
-          if (playPromise && playPromise.catch) { playPromise.catch(function () { nowHint.textContent = "Tocca Play nel lettore qui sopra."; }); }
+          if (playPromise && playPromise.catch) { playPromise.catch(function () { nowHint.textContent = "Tocca il grande Play blu qui sopra."; }); }
           stopBtn.disabled = false;
         }
 
@@ -480,12 +481,16 @@
           player.load();
           clearActive();
           nowName.textContent = "Nessuna stazione selezionata";
-          nowHint.textContent = "Tocca una stazione qui sotto: la musica parte in questa pagina.";
+          nowHint.textContent = "Versione radio diretta: tocca una stazione; se non parte, tocca il grande Play blu.";
           openLink.href = "https://m.youtube.com/";
           stopBtn.disabled = true;
+          playBtn.disabled = true;
+          playBtn.textContent = "▶ Play";
         };
 
-        player.onplaying = function () { nowHint.textContent = "In riproduzione in questa pagina."; };
+        playBtn.onclick = function () { var pp = player.play(); if (pp && pp.catch) { pp.catch(function () { nowHint.textContent = "Questa stazione non risponde: provane un’altra."; }); } };
+        player.onplaying = function () { nowHint.textContent = "In riproduzione in questa pagina."; playBtn.textContent = "❚❚ Pausa"; playBtn.onclick = function () { player.pause(); }; };
+        player.onpause = function () { playBtn.textContent = "▶ Play"; playBtn.onclick = function () { player.play(); }; };
         player.onerror = function () { nowHint.textContent = "Questa stazione non risponde: provane un’altra."; };
 
         var searchForm = document.getElementById("searchForm");
