@@ -400,6 +400,71 @@
         </button>
       </div>
 
+      <section class="player-card" aria-label="Playlist YouTube" style="margin-top:18px">
+        <div class="now-row">
+          <div>
+            <div class="now-label">Playlist YouTube</div>
+            <div class="now-name" id="ytName">Nessuna playlist selezionata</div>
+            <div class="now-hint" id="ytHint">Tocca una playlist, poi il grande Play blu.</div>
+          </div>
+          <div class="player-actions">
+            <button type="button" class="stop-btn" id="ytPlayBtn" disabled style="background:#c00;font-size:20px;padding:14px 22px">▶ Play YouTube</button>
+            <button type="button" class="stop-btn" id="ytStopBtn" disabled>Ferma</button>
+          </div>
+        </div>
+        <div id="ytWrap" style="margin-top:14px;background:#000;border-radius:12px;overflow:hidden;display:none"><div id="ytPlayer"></div></div>
+      </section>
+
+      <h2 class="section-title">Playlist YouTube</h2>
+      <p class="section-sub">Stesso metodo: scegli la playlist e tocca il grande Play rosso qui sopra.</p>
+      <div class="grid" id="ytStations">
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Hit italiane" data-kind="playlist" data-id="PL3oW2tjiIxvRZBp89vlr64fQ4e7oAV0tW">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">Hit italiane</span>
+          <span class="desc">Canzoni italiane del momento</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Classici italiani" data-kind="playlist" data-id="PLJiR8tQKf7eSC6dpE6_SvjrqJJegM-SiP">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">Classici italiani</span>
+          <span class="desc">Grandi successi di sempre</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Anni 80/90" data-kind="playlist" data-id="PLN7AdavxIea7Otlyo7-8vXpIKi6RPIMRg">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">Anni 80/90</span>
+          <span class="desc">Nostalgia a tutto volume</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Rock italiano" data-kind="playlist" data-id="PLlfvNxcUYyBUxfqHGkwvqrsDXsTlgJ5Dl">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Rock italiano</span>
+          <span class="desc">Chitarre di casa nostra</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Rock internazionale" data-kind="playlist" data-id="PLEvrZdZUPAGhl5kL_sa_QplhAK5EPVyI6">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Rock internazionale</span>
+          <span class="desc">Classici del rock mondiale</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Pop internazionale" data-kind="playlist" data-id="PLDIoUOhQQPlWc-Kd6TCjTRIl0Z6fSQV0X">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">Pop internazionale</span>
+          <span class="desc">Hit pop da tutto il mondo</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Jazz" data-kind="playlist" data-id="PLBpwJs_mM_N3-_4xJueDlXTYOMuqszNbg">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">Jazz</span>
+          <span class="desc">Sottofondo elegante</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Relax" data-kind="video" data-id="jfKfPfyJRdk">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Relax</span>
+          <span class="desc">Diretta lo-fi</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Classica" data-kind="video" data-id="CcRg-DMgmMo">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Classica</span>
+          <span class="desc">Musica classica</span>
+        </button>
+      </div>
+
       <section class="search-card" aria-label="Cerca su YouTube">
         <div class="now-label">Cerca un artista o un genere</div>
         <form class="search-row" id="searchForm">
@@ -456,6 +521,7 @@
         }
 
         function selectStation(btn) {
+          if (window.__stopYouTube) { window.__stopYouTube(); }
           clearActive();
           btn.className = "station active";
           btn.setAttribute("aria-pressed", "true");
@@ -507,6 +573,131 @@
           searchHint.textContent = "Si apre YouTube in una nuova scheda: scegli il video e tocca Play.";
           window.open("https://m.youtube.com/results?search_query=" + encodeURIComponent(q), "_blank");
           return false;
+        };
+
+
+        var ytButtons = document.getElementById("ytStations").getElementsByTagName("button");
+        var ytName = document.getElementById("ytName");
+        var ytHint = document.getElementById("ytHint");
+        var ytPlayBtn = document.getElementById("ytPlayBtn");
+        var ytStopBtn = document.getElementById("ytStopBtn");
+        var ytWrap = document.getElementById("ytWrap");
+        var ytPlayer = null;
+        var ytReady = false;
+        var ytCurrent = null;
+        var ytApiLoading = false;
+
+        function ytClearActive() {
+          for (var j = 0; j < ytButtons.length; j++) {
+            ytButtons[j].className = "station yt-station";
+            ytButtons[j].setAttribute("aria-pressed", "false");
+          }
+        }
+
+        function ytLoadCurrent(autoplay) {
+          if (!ytCurrent) { return; }
+          ytWrap.style.display = "block";
+          if (ytPlayer && ytReady) {
+            if (ytCurrent.kind === "playlist") {
+              if (autoplay) { ytPlayer.loadPlaylist({listType: "playlist", list: ytCurrent.id}); }
+              else { ytPlayer.cuePlaylist({listType: "playlist", list: ytCurrent.id}); }
+            } else {
+              if (autoplay) { ytPlayer.loadVideoById(ytCurrent.id); }
+              else { ytPlayer.cueVideoById(ytCurrent.id); }
+            }
+            ytHint.textContent = autoplay ? "Avvio della playlist…" : "Tocca il grande Play rosso qui sopra.";
+          } else {
+            ytHint.textContent = "Preparazione del player YouTube…";
+            ytLoadApi();
+          }
+        }
+
+        function ytLoadApi() {
+          if (ytApiLoading || ytPlayer) { return; }
+          ytApiLoading = true;
+          var tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          document.body.appendChild(tag);
+          setTimeout(function () {
+            if (!ytReady && ytCurrent) {
+              ytHint.textContent = "Player pronto: tocca il grande Play rosso. Se non parte, tocca in basso a sinistra nel riquadro.";
+              ytPlayBtn.disabled = false;
+            }
+          }, 3500);
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+          ytPlayer = new YT.Player("ytPlayer", {
+            width: "100%",
+            height: "360",
+            playerVars: {playsinline: 1, rel: 0},
+            events: {
+              onReady: function () {
+                ytReady = true;
+                ytPlayBtn.disabled = !ytCurrent;
+                if (ytCurrent) { ytLoadCurrent(false); }
+              },
+              onStateChange: function (event) {
+                if (event.data === 1) {
+                  ytHint.textContent = "In riproduzione in questa pagina.";
+                  ytPlayBtn.textContent = "❚❚ Pausa YouTube";
+                } else if (event.data === 2) {
+                  ytPlayBtn.textContent = "▶ Play YouTube";
+                }
+              }
+            }
+          });
+        };
+
+        function ytSelect(btn) {
+          player.pause();
+          ytClearActive();
+          btn.className = "station yt-station active";
+          btn.setAttribute("aria-pressed", "true");
+          ytCurrent = {name: btn.getAttribute("data-name"), kind: btn.getAttribute("data-kind"), id: btn.getAttribute("data-id")};
+          ytName.textContent = ytCurrent.name;
+          ytPlayBtn.disabled = false;
+          ytStopBtn.disabled = false;
+          ytPlayBtn.textContent = "▶ Play YouTube";
+          ytLoadCurrent(false);
+        }
+
+        for (var k = 0; k < ytButtons.length; k++) {
+          (function (btn) { btn.onclick = function () { ytSelect(btn); }; })(ytButtons[k]);
+        }
+
+        ytPlayBtn.onclick = function () {
+          if (!ytCurrent) { return; }
+          player.pause();
+          if (ytPlayer && ytReady) {
+            var state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            if (state === 1) { ytPlayer.pauseVideo(); }
+            else if (state === 2 || state === 5) { ytPlayer.playVideo(); }
+            else { ytLoadCurrent(true); }
+          } else {
+            var src = ytCurrent.kind === "playlist"
+              ? "https://www.youtube.com/embed/videoseries?list=" + ytCurrent.id + "&rel=0&playsinline=1&autoplay=1&enablejsapi=1"
+              : "https://www.youtube.com/embed/" + ytCurrent.id + "?rel=0&playsinline=1&autoplay=1&enablejsapi=1";
+            ytWrap.innerHTML = '<iframe title="Player YouTube" width="100%" height="360" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="' + src + '"></iframe>';
+            ytWrap.style.display = "block";
+            ytHint.textContent = "Se non parte da sola, tocca in basso a sinistra nel riquadro nero.";
+          }
+        };
+
+        window.__stopYouTube = function () {
+          if (ytPlayer && ytReady && ytPlayer.pauseVideo) { ytPlayer.pauseVideo(); }
+          ytPlayBtn.textContent = "▶ Play YouTube";
+        };
+
+        ytStopBtn.onclick = function () {
+          window.__stopYouTube();
+          ytWrap.style.display = "none";
+          ytClearActive();
+          ytCurrent = null;
+          ytName.textContent = "Nessuna playlist selezionata";
+          ytHint.textContent = "Tocca una playlist, poi il grande Play rosso.";
+          ytPlayBtn.disabled = true;
+          ytStopBtn.disabled = true;
         };
 
         var nightToggle = document.getElementById("nightToggle");
