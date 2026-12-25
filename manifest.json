@@ -1,7 +1,7 @@
 {
   "name": "Orologio Radio",
   "short_name": "Orologio Radio",
-  "start_url": "./natale-r101.html?v=0940",
+  "start_url": "./natale-r101.html?v=0942",
   "display": "standalone",
   "background_color": "#f2f5f8",
   "theme_color": "#0b6fd6",
