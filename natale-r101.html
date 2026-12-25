@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Orologio Radio" />
+    <link rel="icon" href="data:image/png;base64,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" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0b6fd6" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Orologio e radio</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        background: #eef1f5;
+        color: #1c1e21;
+        -webkit-text-size-adjust: 100%;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font-family: inherit; }
+      button { cursor: pointer; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+      a { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+
+      .page { max-width: 1080px; margin: 0 auto; padding: 18px 20px 28px; }
+
+      /* ---------- Orologio ---------- */
+      .clock-card {
+        position: relative;
+        background: #ffffff;
+        border: 1px solid #d8dde5;
+        border-radius: 22px;
+        box-shadow: 0 8px 28px rgba(31, 45, 68, 0.08);
+        text-align: center;
+        padding: 26px 16px 22px;
+      }
+      .time {
+        font-size: 17vw;
+        line-height: 1;
+        font-weight: 200;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: #111418;
+      }
+      .time .sec {
+        font-size: 0.32em;
+        font-weight: 300;
+        color: #8a94a3;
+        margin-left: 0.08em;
+        vertical-align: baseline;
+      }
+      .date {
+        margin-top: 10px;
+        font-size: 24px;
+        font-weight: 500;
+        color: #3c4654;
+      }
+      .night-toggle {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid #d8dde5;
+        border-radius: 999px;
+        background: #f4f6f9;
+        color: #3c4654;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .night-toggle:active { background: #e4e9f0; }
+
+      @media (min-width: 900px) {
+        .time { font-size: 152px; }
+        .date { font-size: 28px; }
+      }
+      @media (max-width: 560px) {
+        .page { padding: 12px 12px 24px; }
+        .clock-card { padding: 34px 8px 18px; border-radius: 18px; }
+        .time { font-size: 20vw; }
+        .date { font-size: 19px; }
+      }
+
+      /* ---------- Player ---------- */
+      .player-card {
+        margin-top: 16px;
+        background: #ffffff;
+        border: 1px solid #d8dde5;
+        border-radius: 22px;
+        box-shadow: 0 8px 28px rgba(31, 45, 68, 0.08);
+        padding: 18px;
+      }
+      .now-row {
+        display: -webkit-flex;
+        display: flex;
+        -webkit-align-items: center;
+        align-items: center;
+        -webkit-justify-content: space-between;
+        justify-content: space-between;
+        -webkit-flex-wrap: wrap;
+        flex-wrap: wrap;
+      }
+      .now-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a94a3; }
+      .now-name { font-size: 26px; font-weight: 700; color: #111418; margin-top: 2px; }
+      .now-hint { font-size: 16px; color: #5b6675; margin-top: 4px; }
+      .player-actions { margin-top: 6px; }
+      .stop-btn {
+        min-height: 48px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 12px;
+        background: #e03131;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 700;
+        margin-right: 10px;
+      }
+      .stop-btn[disabled] { background: #c9d1dc; color: #f2f5f8; cursor: default; }
+      .open-link {
+        display: inline-block;
+        min-height: 48px;
+        line-height: 48px;
+        padding: 0 18px;
+        border: 1px solid #c6cedb;
+        border-radius: 12px;
+        background: #f4f6f9;
+        color: #0b5cad;
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: none;
+        vertical-align: top;
+      }
+      .player-wrap {
+        display: none;
+        position: relative;
+        width: 100%;
+        max-width: 780px;
+        margin: 16px auto 2px;
+        padding-top: 43.9%; /* 16:9 di 780px max, proporzionale sotto */
+        background: #000000;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .player-wrap.on { display: block; }
+      .player-wrap iframe {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        border: 0;
+      }
+      @media (max-width: 820px) {
+        .player-wrap { padding-top: 56.25%; }
+      }
+
+      /* ---------- Stazioni ---------- */
+      .section-title { font-size: 20px; font-weight: 700; margin: 24px 4px 4px; color: #111418; }
+      .section-sub { font-size: 16px; color: #5b6675; margin: 0 4px 12px; }
+      .grid {
+        display: -webkit-flex;
+        display: flex;
+        -webkit-flex-wrap: wrap;
+        flex-wrap: wrap;
+        margin: 0 -6px;
+      }
+      .station {
+        -webkit-flex: 1 1 28%;
+        flex: 1 1 28%;
+        margin: 6px;
+        min-height: 96px;
+        padding: 16px 14px;
+        text-align: left;
+        background: #ffffff;
+        border: 2px solid #d8dde5;
+        border-radius: 18px;
+        box-shadow: 0 3px 12px rgba(31, 45, 68, 0.05);
+      }
+      .station:active { background: #eef4fb; }
+      .station.active { border-color: #0b6fd6; background: #e8f2fd; }
+      .station .dot {
+        display: inline-block;
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 34px;
+        color: #ffffff;
+        font-size: 15px;
+        margin-bottom: 10px;
+      }
+      .station .name { display: block; font-size: 21px; font-weight: 700; color: #111418; line-height: 1.15; }
+      .station .desc { display: block; font-size: 15px; color: #5b6675; margin-top: 4px; line-height: 1.3; }
+      .c1 { background: #e03131; } .c2 { background: #b7791f; } .c3 { background: #7048b6; }
+      .c4 { background: #1c1e21; } .c5 { background: #364fc7; } .c6 { background: #0b7285; }
+      .c7 { background: #a61e4d; } .c8 { background: #2b8a3e; } .c9 { background: #5f3dc4; }
+
+      @media (max-width: 600px) {
+        .station { -webkit-flex-basis: 42%; flex-basis: 42%; min-height: 92px; }
+        .station .name { font-size: 19px; }
+        .now-name { font-size: 22px; }
+      }
+
+      /* ---------- Ricerca ---------- */
+      .search-card {
+        margin-top: 16px;
+        background: #ffffff;
+        border: 1px solid #d8dde5;
+        border-radius: 22px;
+        box-shadow: 0 8px 28px rgba(31, 45, 68, 0.08);
+        padding: 18px;
+      }
+      .search-row {
+        display: -webkit-flex;
+        display: flex;
+        margin-top: 10px;
+      }
+      .search-input {
+        -webkit-flex: 1 1 auto;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 52px;
+        padding: 10px 14px;
+        font-size: 18px;
+        color: #111418;
+        background: #f4f6f9;
+        border: 1px solid #c6cedb;
+        border-radius: 12px;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .search-btn {
+        -webkit-flex: 0 0 auto;
+        flex: 0 0 auto;
+        min-height: 52px;
+        margin-left: 10px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 12px;
+        background: #0b6fd6;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .search-btn:active { background: #095cae; }
+      @media (max-width: 600px) {
+        .search-row { -webkit-flex-direction: column; flex-direction: column; }
+        .search-btn { margin-left: 0; margin-top: 10px; width: 100%; }
+      }
+
+      .note {
+        margin: 18px 6px 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: #5b6675;
+      }
+      .note strong { color: #3c4654; }
+
+      /* ---------- Modalità notte (comodino) ---------- */
+      body.night { background: #0b0e13; color: #d7dde6; }
+      body.night .clock-card, body.night .player-card, body.night .search-card, body.night .station {
+        background: #151a21; border-color: #262e3a; box-shadow: none;
+      }
+      body.night .time { color: #f2f5f8; }
+      body.night .time .sec { color: #67727f; }
+      body.night .date { color: #a9b4c2; }
+      body.night .night-toggle { background: #1d242e; border-color: #2c3542; color: #d7dde6; }
+      body.night .now-name, body.night .section-title, body.night .station .name { color: #f2f5f8; }
+      body.night .now-hint, body.night .section-sub, body.night .station .desc, body.night .note { color: #8d99a8; }
+      body.night .note strong { color: #c3ccd7; }
+      body.night .station.active { border-color: #4dabf7; background: #16283c; }
+      body.night .open-link { background: #1d242e; border-color: #2c3542; color: #74c0fc; }
+      body.night .search-input { background: #1d242e; border-color: #2c3542; color: #f2f5f8; }
+      body.night .stop-btn[disabled] { background: #2c3542; color: #67727f; }
+
+      /* ---------- Widget ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .page { display: none; }
+      html[data-hatch-view="widget"] .widget {
+        display: -webkit-flex;
+        display: flex;
+        -webkit-flex-direction: column;
+        flex-direction: column;
+        -webkit-justify-content: center;
+        justify-content: center;
+        height: 100vh;
+        padding: 16px 24px 12px;
+        color: #111418;
+      }
+      .widget .w-time { font-size: 30px; line-height: 34px; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .widget .w-date { font-size: 14px; line-height: 20px; color: #5b6675; margin-top: 2px; }
+      .widget .w-radio { display: none; font-size: 14px; line-height: 20px; color: #5b6675; margin-top: 8px; }
+      .widget .w-list { display: none; font-size: 14px; line-height: 22px; color: #3c4654; margin-top: 10px; }
+      html[data-hatch-size="medium"] .widget .w-radio,
+      html[data-hatch-size="large"] .widget .w-radio { display: block; }
+      html[data-hatch-size="large"] .widget .w-time { font-size: 48px; line-height: 52px; }
+      html[data-hatch-size="large"] .widget .w-list { display: block; }
+      @media (prefers-color-scheme: dark) {
+        html[data-hatch-view="widget"] .widget { color: #f2f5f8; }
+        .widget .w-date, .widget .w-radio { color: #a9b4c2; }
+        .widget .w-list { color: #d7dde6; }
+      }
+
+      @media (min-width: 760px) {
+        .page { max-width: none; width: 100%; padding: 18px; display: grid; grid-template-columns: minmax(300px, 36vw) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+        .clock-card { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 18px; height: calc(100vh - 36px); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+        .clock-card .time { font-size: 9vw; line-height: 1; }
+        .clock-card .date { font-size: 2.4vw; margin-top: 18px; }
+        .page > :not(.clock-card) { grid-column: 2; min-width: 0; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="widget" aria-label="Orologio">
+      <div class="w-time js-hm">--:--</div>
+      <div class="w-date js-date">—</div>
+      <div class="w-radio">Radio in diretta · 40 stazioni</div>
+      <div class="w-list">Radio Italia · RTL 102.5 · RDS<br />105 · Freccia · Discoradio</div>
+    </section>
+
+    <main class="page">
+      <section class="clock-card" aria-label="Orologio">
+        <button type="button" class="night-toggle" id="nightToggle" aria-pressed="false">Notte</button>
+        <div class="time" aria-label="Ora attuale"><span class="js-hm">--:--</span><span class="sec js-sec">:--</span></div>
+        <div class="date js-date">—</div>
+      </section>
+
+      <section class="player-card" id="installCard" aria-label="Installa come app" style="margin-bottom:14px">
+        <div class="now-name">Usala come app, senza Safari</div>
+        <div class="now-hint">In Safari tocca <strong>Condividi</strong> → <strong>Aggiungi alla schermata Home</strong> → <strong>Aggiungi</strong>. Poi apri l’icona <strong>Orologio Radio</strong>: si aprirà a tutto schermo, senza barra Safari.</div>
+      </section>
+
+      <section class="player-card" aria-label="Player radio">
+        <div class="now-row">
+          <div>
+            <div class="now-label">Stazione</div>
+            <div class="now-name" id="nowName">Nessuna stazione selezionata</div>
+            <div class="now-hint" id="nowHint">Versione Natale + R101: tocca una stazione; se non parte, tocca il grande Play blu.</div>
+          </div>
+          <div class="player-actions">
+            <button type="button" class="stop-btn" id="playBtn" disabled style="background:#0b6fd6;font-size:20px;padding:14px 22px">▶ Play</button> <button type="button" class="stop-btn" id="stopBtn" disabled>Ferma</button><a class="open-link" id="openLink" href="https://m.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+          </div>
+        </div>
+        <audio id="player" controls preload="none" style="width:100%;margin-top:14px"></audio>
+      </section>
+
+      <h2 class="section-title">Elenco completo radio (40)</h2>
+      <p class="section-sub"><input id="radioFilter" type="search" placeholder="Cerca una radio…" style="width:100%;font-size:20px;padding:14px;border-radius:12px;border:1px solid #cbd5e1"></p>
+      <p class="section-sub">Tocca una stazione: la musica parte qui, senza uscire dalla pagina.</p>
+      <div class="grid" id="stations">
+        <button type="button" class="station" aria-pressed="false" data-name="R101" data-stream="https://icecast.unitedradio.it/r101">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">R101</span>
+          <span class="desc">Hit e programmi Mediaset</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Deejay" data-stream="https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/play1.m3u8">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">Radio Deejay</span>
+          <span class="desc">Hit e programmi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Capital" data-stream="https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/play1.m3u8">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Radio Capital</span>
+          <span class="desc">Classic hits e programmi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Virgin Radio" data-stream="https://icy.unitedradio.it/Virgin.mp3">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Virgin Radio</span>
+          <span class="desc">Rock in diretta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Italia" data-stream="https://radioitaliasmi.akamaized.net/hls/live/2093120/RISMI/stream01/streamPlaylist.m3u8">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">Radio Italia</span>
+          <span class="desc">Solo musica italiana</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="RTL 102.5" data-stream="https://streamingv2.shoutcast.com/rtl-1025">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">RTL 102.5</span>
+          <span class="desc">Hit e programmi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="RDS" data-stream="https://stream.rds.radio/audio/rds.stream_aac64/chunklist.m3u8">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">RDS</span>
+          <span class="desc">100% grandi successi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio 105" data-stream="https://icecast.unitedradio.it/Radio105.mp3">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Radio 105</span>
+          <span class="desc">Pop, rock e hip hop</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Freccia" data-stream="https://streamingv2.shoutcast.com/radiofreccia">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Radio Freccia</span>
+          <span class="desc">Rock in diretta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Discoradio" data-stream="https://stream.discoradio.radio/audio/disco.stream_aac64/playlist.m3u8">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">Discoradio</span>
+          <span class="desc">Dance e hit</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="m2o" data-stream="https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2o/radiom2o/master_ma.m3u8">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">m2o</span>
+          <span class="desc">Dance ed elettronica</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Capital Funky Town" data-stream="https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapitalfunkytown/radiocapitalfunkytown/master_ma.m3u8">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Radio Capital Funky Town</span>
+          <span class="desc">Funk e soul</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Radio 1" data-stream="https://icestreaming.rai.it/1.mp3">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Rai Radio 1</span>
+          <span class="desc">Notizie e programmi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Radio 2" data-stream="https://icestreaming.rai.it/2.mp3">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">Rai Radio 2</span>
+          <span class="desc">Musica e intrattenimento</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Radio 3" data-stream="https://icestreaming.rai.it/3.mp3">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">Rai Radio 3</span>
+          <span class="desc">Cultura e classica</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Tutta Italiana" data-stream="https://icestreaming.rai.it/4.mp3">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">Rai Tutta Italiana</span>
+          <span class="desc">Musica italiana</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Classica" data-stream="https://icestreaming.rai.it/5.mp3">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Rai Classica</span>
+          <span class="desc">Musica classica</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Rai Isoradio" data-stream="https://icestreaming.rai.it/6.mp3">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Rai Isoradio</span>
+          <span class="desc">Traffico e notizie</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Hits Italia" data-stream="https://icy.unitedradio.it/um011.mp3">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">Hits Italia</span>
+          <span class="desc">Successi italiani</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia Anni 60" data-stream="https://icy.unitedradio.it/um014.mp3">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">Italia Anni 60</span>
+          <span class="desc">Classici anni Sessanta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia Anni 70" data-stream="https://icy.unitedradio.it/um020.mp3">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Italia Anni 70</span>
+          <span class="desc">Classici anni Settanta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia Anni 80" data-stream="https://icy.unitedradio.it/um016.mp3">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Italia Anni 80</span>
+          <span class="desc">Successi anni Ottanta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia Anni 90" data-stream="https://icy.unitedradio.it/um018.mp3">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">Italia Anni 90</span>
+          <span class="desc">Successi anni Novanta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia 2000" data-stream="https://icy.unitedradio.it/um013.mp3">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">Italia 2000</span>
+          <span class="desc">Successi anni Duemila</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Millennials Italia" data-stream="https://icy.unitedradio.it/um021.mp3">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">Millennials Italia</span>
+          <span class="desc">Hit generazionali</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Italia Amore" data-stream="https://icy.unitedradio.it/um012.mp3">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Italia Amore</span>
+          <span class="desc">Canzoni romantiche</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Viva Napoli" data-stream="https://icy.unitedradio.it/um017.mp3">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Viva Napoli</span>
+          <span class="desc">Musica napoletana</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="RDS Relax" data-stream="https://stream.rds.radio/audio/rdsrelax.stream_aac/playlist.m3u8">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">RDS Relax</span>
+          <span class="desc">Musica rilassante</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Lattemiele" data-stream="https://sr15.inmystream.it/stream/lattemiele">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">Lattemiele</span>
+          <span class="desc">Musica italiana</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Sportiva" data-stream="https://sportiva.inmystream.it/stream/sportiva">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Radio Sportiva</span>
+          <span class="desc">Sport in diretta</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Giornale Radio" data-stream="https://gr.fluidstream.eu/gr1.mp3">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Giornale Radio</span>
+          <span class="desc">Notizie e talk</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="LifeGate Radio" data-stream="https://router.xdevel.com/audio0s975809-345/stream/icecast.audio">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">LifeGate Radio</span>
+          <span class="desc">Musica e sostenibilità</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Radio Italia Anni 60" data-stream="https://str01.fluidstream.net/anni60.mp3">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">Radio Italia Anni 60</span>
+          <span class="desc">Oldies italiani</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="70 80 Hits" data-stream="https://nr8.newradio.it:19574/stream">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">70 80 Hits</span>
+          <span class="desc">Disco e successi</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Disco Funk 70/80" data-stream="https://discofunk.streamingmedia.it/play">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Disco Funk 70/80</span>
+          <span class="desc">Funk, soul e boogie</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="One Dance" data-stream="https://ice04.fluidstream.net/rn1_2.aac">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">One Dance</span>
+          <span class="desc">Dance music</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Virgin Rockstar Queen" data-stream="https://icy.unitedradio.it/Virgin_05.mp3">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">Virgin Rockstar Queen</span>
+          <span class="desc">Queen e rock</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Virgin Special Event" data-stream="https://icy.unitedradio.it/VirginSpecialEvent.mp3">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">Virgin Special Event</span>
+          <span class="desc">Rock speciale</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Romantica Radio" data-stream="https://vetrina.multi-radio.com/romanticaradio">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Romantica Radio</span>
+          <span class="desc">Musica romantica</span>
+        </button>
+        <button type="button" class="station" aria-pressed="false" data-name="Nature Sleep" data-stream="https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Nature Sleep</span>
+          <span class="desc">Suoni per dormire</span>
+        </button>
+      </div>
+
+      <section class="player-card" aria-label="Playlist YouTube" style="margin-top:18px">
+        <div class="now-row">
+          <div>
+            <div class="now-label">Playlist YouTube</div>
+            <div class="now-name" id="ytName">Nessuna playlist selezionata</div>
+            <div class="now-hint" id="ytHint">Tocca una playlist, poi il grande Play blu.</div>
+          </div>
+          <div class="player-actions">
+            <button type="button" class="stop-btn" id="ytPlayBtn" disabled style="background:#c00;font-size:20px;padding:14px 22px">▶ Play YouTube</button>
+            <button type="button" class="stop-btn" id="ytStopBtn" disabled>Ferma</button>
+          </div>
+        </div>
+        <div id="ytWrap" style="margin-top:14px;background:#000;border-radius:12px;overflow:hidden;display:none"><div id="ytPlayer"></div></div>
+      </section>
+
+      <h2 class="section-title">Playlist YouTube</h2>
+      <p class="section-sub">Stesso metodo: scegli la playlist e tocca il grande Play rosso qui sopra.</p>
+      <div class="grid" id="ytStations">
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="🎄 Natale italiano" data-kind="video" data-id="-X0x0oCLsHI">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">🎄 Natale italiano</span>
+          <span class="desc">Tu scendi dalle stelle e i classici, oltre 2 ore</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="🎅 Natale in famiglia" data-kind="video" data-id="2uMG4gXch0c">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">🎅 Natale in famiglia</span>
+          <span class="desc">Classici italiani e internazionali, oltre 1 ora</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="🎷 Christmas Jazz" data-kind="video" data-id="l5QCd1oiijs">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">🎷 Christmas Jazz</span>
+          <span class="desc">Jazz natalizio anni ’50, sottofondo elegante</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Hit italiane" data-kind="playlist" data-id="PL3oW2tjiIxvRZBp89vlr64fQ4e7oAV0tW">
+          <span class="dot c1">&#9654;</span>
+          <span class="name">Hit italiane</span>
+          <span class="desc">Canzoni italiane del momento</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Classici italiani" data-kind="playlist" data-id="PLJiR8tQKf7eSC6dpE6_SvjrqJJegM-SiP">
+          <span class="dot c2">&#9654;</span>
+          <span class="name">Classici italiani</span>
+          <span class="desc">Grandi successi di sempre</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Anni 80/90" data-kind="playlist" data-id="PLN7AdavxIea7Otlyo7-8vXpIKi6RPIMRg">
+          <span class="dot c3">&#9654;</span>
+          <span class="name">Anni 80/90</span>
+          <span class="desc">Nostalgia a tutto volume</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Rock italiano" data-kind="playlist" data-id="PLlfvNxcUYyBUxfqHGkwvqrsDXsTlgJ5Dl">
+          <span class="dot c4">&#9654;</span>
+          <span class="name">Rock italiano</span>
+          <span class="desc">Chitarre di casa nostra</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Rock internazionale" data-kind="playlist" data-id="PLEvrZdZUPAGhl5kL_sa_QplhAK5EPVyI6">
+          <span class="dot c5">&#9654;</span>
+          <span class="name">Rock internazionale</span>
+          <span class="desc">Classici del rock mondiale</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Pop internazionale" data-kind="playlist" data-id="PLDIoUOhQQPlWc-Kd6TCjTRIl0Z6fSQV0X">
+          <span class="dot c6">&#9654;</span>
+          <span class="name">Pop internazionale</span>
+          <span class="desc">Hit pop da tutto il mondo</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Jazz" data-kind="playlist" data-id="PLBpwJs_mM_N3-_4xJueDlXTYOMuqszNbg">
+          <span class="dot c7">&#9654;</span>
+          <span class="name">Jazz</span>
+          <span class="desc">Sottofondo elegante</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Relax" data-kind="video" data-id="jfKfPfyJRdk">
+          <span class="dot c8">&#9654;</span>
+          <span class="name">Relax</span>
+          <span class="desc">Diretta lo-fi</span>
+        </button>
+        <button type="button" class="station yt-station" aria-pressed="false" data-name="Classica" data-kind="video" data-id="CcRg-DMgmMo">
+          <span class="dot c9">&#9654;</span>
+          <span class="name">Classica</span>
+          <span class="desc">Musica classica</span>
+        </button>
+      </div>
+
+      <section class="search-card" aria-label="Cerca su YouTube">
+        <div class="now-label">Cerca un artista o un genere</div>
+        <form class="search-row" id="searchForm">
+          <input class="search-input" id="searchInput" type="search" autocomplete="off"
+            placeholder="Es. Vasco Rossi, Mina, Pink Floyd…" aria-label="Cerca su YouTube" />
+          <button type="submit" class="search-btn">Cerca su YouTube</button>
+        </form>
+        <div class="now-hint" id="searchHint">Si apre YouTube in una nuova scheda: scegli il video e tocca Play.</div>
+      </section>
+
+      <p class="note">
+        <strong>Per la sveglia</strong> usa l'app <strong>Orologio</strong> di Apple: è l'unica affidabile a schermo bloccato.
+        Le radio in diretta restano in questa pagina. Se una stazione non parte, provane un’altra: alcuni flussi possono essere temporaneamente non disponibili.
+        Per fermare la musica a un'ora precisa: Orologio &rarr; Timer &rarr; Alla fine del timer &rarr; Interrompi riproduzione.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        var giorni = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+        var mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+                    "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+        function setAll(className, text) {
+          var els = document.getElementsByClassName(className);
+          for (var i = 0; i < els.length; i++) { els[i].textContent = text; }
+        }
+
+        function tick() {
+          var now = new Date();
+          setAll("js-hm", pad(now.getHours()) + ":" + pad(now.getMinutes()));
+          setAll("js-sec", ":" + pad(now.getSeconds()));
+          setAll("js-date", giorni[now.getDay()] + " " + now.getDate() + " " +
+                 mesi[now.getMonth()] + " " + now.getFullYear());
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        var player = document.getElementById("player");
+        var nowName = document.getElementById("nowName");
+        var nowHint = document.getElementById("nowHint");
+        var stopBtn = document.getElementById("stopBtn");
+        var playBtn = document.getElementById("playBtn");
+        var openLink = document.getElementById("openLink");
+        var buttons = document.getElementById("stations").getElementsByTagName("button");
+
+        function clearActive() {
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].className = "station";
+            buttons[i].setAttribute("aria-pressed", "false");
+          }
+        }
+
+        function selectStation(btn) {
+          if (window.__stopYouTube) { window.__stopYouTube(); }
+          clearActive();
+          btn.className = "station active";
+          btn.setAttribute("aria-pressed", "true");
+          var name = btn.getAttribute("data-name");
+          nowName.textContent = name;
+          nowHint.textContent = "Caricamento della diretta…";
+          player.src = btn.getAttribute("data-stream");
+          playBtn.disabled = false;
+          var playPromise = player.play();
+          if (playPromise && playPromise.catch) { playPromise.catch(function () { nowHint.textContent = "Tocca il grande Play blu qui sopra."; }); }
+          stopBtn.disabled = false;
+        }
+
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            btn.onclick = function () { selectStation(btn); };
+          })(buttons[i]);
+        }
+
+        stopBtn.onclick = function () {
+          player.pause();
+          player.removeAttribute("src");
+          player.load();
+          clearActive();
+          nowName.textContent = "Nessuna stazione selezionata";
+          nowHint.textContent = "Versione Natale + R101: tocca una stazione; se non parte, tocca il grande Play blu.";
+          openLink.href = "https://m.youtube.com/";
+          stopBtn.disabled = true;
+          playBtn.disabled = true;
+          playBtn.textContent = "▶ Play";
+        };
+
+        playBtn.onclick = function () { var pp = player.play(); if (pp && pp.catch) { pp.catch(function () { nowHint.textContent = "Questa stazione non risponde: provane un’altra."; }); } };
+        player.onplaying = function () { nowHint.textContent = "In riproduzione in questa pagina."; playBtn.textContent = "❚❚ Pausa"; playBtn.onclick = function () { player.pause(); }; };
+        player.onpause = function () { playBtn.textContent = "▶ Play"; playBtn.onclick = function () { player.play(); }; };
+        player.onerror = function () { nowHint.textContent = "Questa stazione non risponde: provane un’altra."; };
+
+        var searchForm = document.getElementById("searchForm");
+        var searchInput = document.getElementById("searchInput");
+        var searchHint = document.getElementById("searchHint");
+        searchForm.onsubmit = function (event) {
+          if (event && event.preventDefault) { event.preventDefault(); }
+          var q = searchInput.value.replace(/^\s+|\s+$/g, "");
+          if (!q) {
+            searchHint.textContent = "Scrivi prima un artista o un genere, poi tocca Cerca su YouTube.";
+            searchInput.focus();
+            return false;
+          }
+          searchHint.textContent = "Si apre YouTube in una nuova scheda: scegli il video e tocca Play.";
+          window.open("https://m.youtube.com/results?search_query=" + encodeURIComponent(q), "_blank");
+          return false;
+        };
+
+
+        var ytButtons = document.getElementById("ytStations").getElementsByTagName("button");
+        var ytName = document.getElementById("ytName");
+        var ytHint = document.getElementById("ytHint");
+        var ytPlayBtn = document.getElementById("ytPlayBtn");
+        var ytStopBtn = document.getElementById("ytStopBtn");
+        var ytWrap = document.getElementById("ytWrap");
+        var ytPlayer = null;
+        var ytReady = false;
+        var ytCurrent = null;
+        var ytApiLoading = false;
+
+        function ytClearActive() {
+          for (var j = 0; j < ytButtons.length; j++) {
+            ytButtons[j].className = "station yt-station";
+            ytButtons[j].setAttribute("aria-pressed", "false");
+          }
+        }
+
+        function ytLoadCurrent(autoplay) {
+          if (!ytCurrent) { return; }
+          ytWrap.style.display = "block";
+          if (ytPlayer && ytReady) {
+            if (ytCurrent.kind === "playlist") {
+              if (autoplay) { ytPlayer.loadPlaylist({listType: "playlist", list: ytCurrent.id}); }
+              else { ytPlayer.cuePlaylist({listType: "playlist", list: ytCurrent.id}); }
+            } else {
+              if (autoplay) { ytPlayer.loadVideoById(ytCurrent.id); }
+              else { ytPlayer.cueVideoById(ytCurrent.id); }
+            }
+            ytHint.textContent = autoplay ? "Avvio della playlist…" : "Tocca il grande Play rosso qui sopra.";
+          } else {
+            ytHint.textContent = "Preparazione del player YouTube…";
+            ytLoadApi();
+          }
+        }
+
+        function ytLoadApi() {
+          if (ytApiLoading || ytPlayer) { return; }
+          ytApiLoading = true;
+          var tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          document.body.appendChild(tag);
+          setTimeout(function () {
+            if (!ytReady && ytCurrent) {
+              ytHint.textContent = "Player pronto: tocca il grande Play rosso. Se non parte, tocca in basso a sinistra nel riquadro.";
+              ytPlayBtn.disabled = false;
+            }
+          }, 3500);
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+          ytPlayer = new YT.Player("ytPlayer", {
+            width: "100%",
+            height: "360",
+            playerVars: {playsinline: 1, rel: 0},
+            events: {
+              onReady: function () {
+                ytReady = true;
+                ytPlayBtn.disabled = !ytCurrent;
+                if (ytCurrent) { ytLoadCurrent(false); }
+              },
+              onStateChange: function (event) {
+                if (event.data === 1) {
+                  ytHint.textContent = "In riproduzione in questa pagina.";
+                  ytPlayBtn.textContent = "❚❚ Pausa YouTube";
+                } else if (event.data === 2) {
+                  ytPlayBtn.textContent = "▶ Play YouTube";
+                }
+              }
+            }
+          });
+        };
+
+        function ytSelect(btn) {
+          player.pause();
+          ytClearActive();
+          btn.className = "station yt-station active";
+          btn.setAttribute("aria-pressed", "true");
+          ytCurrent = {name: btn.getAttribute("data-name"), kind: btn.getAttribute("data-kind"), id: btn.getAttribute("data-id")};
+          ytName.textContent = ytCurrent.name;
+          ytPlayBtn.disabled = false;
+          ytStopBtn.disabled = false;
+          ytPlayBtn.textContent = "▶ Play YouTube";
+          ytLoadCurrent(false);
+        }
+
+        for (var k = 0; k < ytButtons.length; k++) {
+          (function (btn) { btn.onclick = function () { ytSelect(btn); }; })(ytButtons[k]);
+        }
+
+        ytPlayBtn.onclick = function () {
+          if (!ytCurrent) { return; }
+          player.pause();
+          if (ytPlayer && ytReady) {
+            var state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            if (state === 1) { ytPlayer.pauseVideo(); }
+            else if (state === 2 || state === 5) { ytPlayer.playVideo(); }
+            else { ytLoadCurrent(true); }
+          } else {
+            var src = ytCurrent.kind === "playlist"
+              ? "https://www.youtube.com/embed/videoseries?list=" + ytCurrent.id + "&rel=0&playsinline=1&autoplay=1&enablejsapi=1"
+              : "https://www.youtube.com/embed/" + ytCurrent.id + "?rel=0&playsinline=1&autoplay=1&enablejsapi=1";
+            ytWrap.innerHTML = '<iframe title="Player YouTube" width="100%" height="360" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="' + src + '"></iframe>';
+            ytWrap.style.display = "block";
+            ytHint.textContent = "Se non parte da sola, tocca in basso a sinistra nel riquadro nero.";
+          }
+        };
+
+        window.__stopYouTube = function () {
+          if (ytPlayer && ytReady && ytPlayer.pauseVideo) { ytPlayer.pauseVideo(); }
+          ytPlayBtn.textContent = "▶ Play YouTube";
+        };
+
+        ytStopBtn.onclick = function () {
+          window.__stopYouTube();
+          ytWrap.style.display = "none";
+          ytClearActive();
+          ytCurrent = null;
+          ytName.textContent = "Nessuna playlist selezionata";
+          ytHint.textContent = "Tocca una playlist, poi il grande Play rosso.";
+          ytPlayBtn.disabled = true;
+          ytStopBtn.disabled = true;
+        };
+
+        var radioFilter = document.getElementById("radioFilter");
+        if (radioFilter) { radioFilter.oninput = function () { var q = radioFilter.value.toLowerCase(); for (var r = 0; r < buttons.length; r++) { buttons[r].style.display = buttons[r].textContent.toLowerCase().indexOf(q) === -1 ? "none" : ""; } }; }
+        if (window.navigator.standalone) { var ic = document.getElementById("installCard"); if (ic) { ic.style.display = "none"; } }
+
+        var nightToggle = document.getElementById("nightToggle");
+        nightToggle.onclick = function () {
+          var night = document.body.className.indexOf("night") === -1;
+          document.body.className = night ? "night" : "";
+          nightToggle.textContent = night ? "Giorno" : "Notte";
+          nightToggle.setAttribute("aria-pressed", night ? "true" : "false");
+        };
+      })();
+    </script>
+  </body>
+</html>
