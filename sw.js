@@ -1,4 +1,4 @@
-var CACHE_NAME = "orologio-radio-1256riquadro";
+var CACHE_NAME = "orologio-radio-1335muffin";
 var APP_FILES = [
   "./",
   "./index.html",
