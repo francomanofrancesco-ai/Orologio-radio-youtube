@@ -1,9 +1,10 @@
-var CACHE_NAME = "orologio-radio-1624lenticchie";
+var CACHE_NAME = "orologio-radio-1628stabile";
 var APP_FILES = [
   "./",
   "./index.html",
   "./natale-r101.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./version.json"
 ];
 
 self.addEventListener("install", function (event) {
